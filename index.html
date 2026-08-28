@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="light">
+  <title>个人简历 · 新丑风 | Personal Portfolio (Neo-Brutalism)</title>
+  <link rel="icon" href="images/TX.jpg" type="image/jpeg">
+  <!-- 粗黑几何字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="neo-style-v2.css">
+<style>
+  /* ===== 手机端 hero：更宽更和谐（间距加大，不再太密） ===== */
+  .mobile-zoom .hero-section {
+    min-height: auto;
+    justify-content: flex-start;
+    padding-top: 90px;
+    padding-bottom: 80px;
+  }
+  /* HELLO(hero-hello) 和 右栏(hero-main) 间距加大，从12px → 40px（约10vw） */
+  .mobile-zoom .hero-content {
+    gap: 40px;
+    max-width: 1100px;          /* 限制在 1180 内，留点边距 */
+    margin: 0 auto;
+    padding: 0 20px;            /* 左右留 20px 边距，不贴边 */
+  }
+    /* HELLO 贴纸恢复 -3deg 微倾斜（回退到确认版本） */
+  .mobile-zoom .hello-word {
+    font-size: clamp(60px, 5.8vw, 78px);
+    padding: 14px 22px;
+    border-width: 4px;
+    transform: rotate(-3deg);
+  }
+  .mobile-zoom .hello-hand { font-size: clamp(50px, 4.8vw, 64px); }
+  /* "我是" 蓝色贴纸加大上下间距，与下面的名字有呼吸感 */
+    /* "我是" 贴纸：回退到确认版本（22px，无边框） */
+  .mobile-zoom .hero-intro {
+    font-size: 22px;
+    padding: 7px 13px;
+    margin-bottom: 16px;
+  }
+  .mobile-zoom .hero-name {
+    font-size: clamp(68px, 6.8vw, 92px);
+    padding: 8px 22px;
+    box-shadow: 8px 8px 0 0 var(--ink);
+    margin-bottom: 24px;
+  }
+  .mobile-zoom .hero-tagline {
+    font-size: 17px;
+    padding: 9px 14px;
+    margin-bottom: 20px;
+  }
+  .mobile-zoom .hero-typing {
+    font-size: 19px;
+    margin-bottom: 22px;
+  }
+  /* 三个徽章间距加大（从8px → 16px），更舒展 */
+  .mobile-zoom .hero-badges {
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .mobile-zoom .hero-badge {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+  .mobile-zoom .hero-scroll-hint { font-size: 15px; }
+
+  /* 各 section 上下间距加大，更舒展 */
+  .mobile-zoom .section { padding: 80px 24px; }
+</style>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+</head>
+<body>
+  <!-- 不随页面缩放的全屏层（视口坐标，始终覆盖整屏） -->
+  <div id="neo-cursor-layer" aria-hidden="true"></div>
+  <div id="click-spark-layer" aria-hidden="true"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 滚动进度条：全屏固定，不随页面缩放 -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 等比缩放容器：内容按桌面 1180 基准宽度布局，手机端由 mobile-zoom-v2.js 整体缩放 -->
+  <div id="page">
+  <canvas id="bg-canvas"></canvas>
+
+  <nav class="top-nav">
+    <div class="nav-brand" data-i18n="nav.brand">个人简历</div>
+    <div class="nav-links" id="navLinks">
+      <span class="nav-slider" id="navSlider"></span>
+      <a href="#hero" class="nav-item" data-i18n="nav.home">首页</a>
+      <a href="#about" class="nav-item" data-i18n="nav.about">关于</a>
+      <a href="#education" class="nav-item" data-i18n="nav.education">教育</a>
+      <a href="#skills" class="nav-item" data-i18n="nav.skills">技能</a>
+      <a href="#projects" class="nav-item" data-i18n="nav.projects">项目</a>
+      <a href="#traits" class="nav-item" data-i18n="nav.traits">特质</a>
+      <a href="#plan" class="nav-item" data-i18n="nav.plan">规划</a>
+      <a href="#contact" class="nav-item" data-i18n="nav.contact">联系</a>
+    </div>
+    <div class="nav-actions">
+      <button id="theme-toggle" class="theme-toggle" aria-label="切换白天/黑夜模式">
+        <span class="theme-icon-sun">☀</span>
+        <span class="theme-icon-moon">☾</span>
+      </button>
+      <button id="lang-toggle" class="lang-toggle">EN</button>
+    </div>
+  </nav>
+
+  <section id="hero" class="section hero-section">
+    <div class="hero-content">
+      <div class="hero-hello">
+        <span class="hello-word" data-i18n="hero.hello">HELLO</span>
+        <span class="hello-hand">👋</span>
+      </div>
+      <div class="hero-main">
+        <p class="hero-intro" data-i18n="hero.intro">我是</p>
+        <h1 class="hero-name" data-i18n="hero.name">乔博文</h1>
+        <p class="hero-tagline" data-i18n="hero.tagline">准大一新生 · 食品营养与健康 · 用代码探索营养可视化的可能</p>
+        <p class="hero-typing">
+          <span class="typing-prefix" data-i18n="hero.typingPrefix">我是一名</span>
+          <span class="typing-text" id="typingText"></span><span class="typing-cursor">|</span>
+        </p>
+        <div class="hero-badges">
+          <span class="hero-badge" data-i18n="hero.badge1">INFJ 人格</span>
+          <span class="hero-badge" data-i18n="hero.badge2">AI 双级认证</span>
+          <span class="hero-badge" data-i18n="hero.badge3">跨界学习者</span>
+        </div>
+        <div class="hero-scroll-hint">
+          <span data-i18n="hero.scroll">向下滚动探索</span>
+          <span class="arrow-down">↓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <h2 class="section-title" data-en="ABOUT" data-i18n="about.title">关于我</h2>
+    <div class="about-content">
+      <div class="avatar-wrapper">
+        <div class="avatar-ring"></div>
+        <div class="photo-placeholder avatar-placeholder">
+          <span class="placeholder-icon">👤</span>
+          <span class="placeholder-text" data-i18n="about.avatarPlaceholder">头像</span>
+        </div>
+        <img src="images/TX.jpg" alt="头像" class="avatar real-photo">
+      </div>
+      <div class="about-text">
+        <p data-i18n="about.desc1">我是乔博文，一名即将步入山东女子学院食品营养与健康专业的准大一新生，INFJ人格，对营养科学、AI技术与内容创作抱有持续的好奇与热情。</p>
+        <p data-i18n="about.desc2">高中阶段我主动完成了AI双级别认证与设计工具自学，希望把营养健康知识与内容传播能力结合，以真诚的态度记录成长、分享价值。</p>
+        <div class="about-tags">
+          <span class="tag" data-i18n="about.tag1">食品营养</span>
+          <span class="tag" data-i18n="about.tag2">AI训练师</span>
+          <span class="tag" data-i18n="about.tag3">自媒体探索</span>
+          <span class="tag" data-i18n="about.tag4">视觉设计</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="section">
+    <h2 class="section-title" data-en="EDUCATION" data-i18n="education.title">教育背景</h2>
+    <div class="timeline" id="eduTimeline">
+      <span class="timeline-track"></span>
+      <span class="timeline-progress" id="eduProgress"></span>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <span class="timeline-city" data-i18n="education.high.city">临沂</span>
+          <span class="timeline-date" data-i18n="education.high.date">2023年 - 2026年</span>
+          <h3 data-i18n="education.high.school">费县第一中学</h3>
+          <p class="timeline-sub" data-i18n="education.high.major">高中 · 山东临沂</p>
+          <ul class="edu-list">
+            <li data-i18n="education.high.p1">在沂蒙老区完成高中学业，深受沂蒙精神浸润，锤炼吃苦耐劳、坚韧奋进的品格</li>
+            <li data-i18n="education.high.p2">获多项校级奖励，理科基础扎实，养成自主学习与探索的习惯</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <span class="timeline-city" data-i18n="education.uni.city">济南</span>
+          <span class="timeline-date" data-i18n="education.uni.date">2026年9月 - 至今</span>
+          <h3 data-i18n="education.uni.school">山东女子学院</h3>
+          <p class="timeline-sub" data-i18n="education.uni.major">食品营养与健康专业 · 准大一新生</p>
+          <ul class="edu-list">
+            <li data-i18n="education.uni.p1">高考488分，具备扎实的理科基础与良好的学习适应能力</li>
+            <li data-i18n="education.uni.p2">专业涵盖食品营养学、公共卫生与健康管理，致力于将营养科学与社会需求相结合</li>
+            <li data-i18n="education.uni.p3">计划系统修读营养咨询、数据分析与健康传播等课程，构建复合型知识结构</li>
+          </ul>
+          <p class="edu-motto"><span class="motto-red" data-i18n="education.uni.motto">带着沂蒙精神上大学，赓续沂蒙红脉，扛起时代担当，以奋斗之姿书写大学新篇</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="section">
+    <h2 class="section-title" data-en="SKILLS" data-i18n="skills.title">专业技能</h2>
+    <p class="section-subtitle" data-i18n="skills.subtitle">三个方向 · 持续精进 · 点击卡片翻面看详情</p>
+    <div class="skill-grid" id="skillGrid">
+      <div class="skill-card card-ai" tabindex="0" role="button" aria-label="人工智能训练师，翻面查看详情">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="card-icon">🤖</div>
+            <h3 data-i18n="skills.ai.title">人工智能训练师</h3>
+            <p class="skill-tag" data-i18n="skills.ai.tag">人工智能训练师 · 双级</p>
+            <span class="skill-pct" data-target="85">0%</span>
+            <div class="skill-bar"><div class="bar-fill" data-target="85"></div></div>
+          </div>
+          <div class="flip-back">
+            <h4 data-i18n="skills.ai.detailTitle">AI与数据基础</h4>
+            <p class="skill-desc" data-i18n="skills.ai.desc">阿里巴巴达摩院初级+高级双认证，掌握数据标注、模型训练、质量评估与场景化应用，探索AI落地健康产业。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="skill-card card-media" tabindex="0" role="button" aria-label="自媒体新手，翻面查看详情">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="card-icon">📱</div>
+            <h3 data-i18n="skills.media.title">自媒体新手</h3>
+            <p class="skill-tag" data-i18n="skills.media.tag">抖音运营 · 内容创作</p>
+            <span class="skill-pct" data-target="40">0%</span>
+            <div class="skill-bar"><div class="bar-fill" data-target="40"></div></div>
+          </div>
+          <div class="flip-back">
+            <h4 data-i18n="skills.media.detailTitle">运营状态</h4>
+            <p class="skill-desc" data-i18n="skills.media.desc">已开通抖音账号并发布首条内容，对平台规则、内容分发与用户互动有初步认知，持续积累实操经验。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="skill-card card-ps" tabindex="0" role="button" aria-label="PS，翻面查看详情">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="card-icon">🎨</div>
+            <h3 data-i18n="skills.ps.title">PS</h3>
+            <p class="skill-tag" data-i18n="skills.ps.tag">图像处理 · 视觉设计</p>
+            <span class="skill-pct" data-target="65">0%</span>
+            <div class="skill-bar"><div class="bar-fill" data-target="65"></div></div>
+          </div>
+          <div class="flip-back">
+            <h4 data-i18n="skills.ps.detailTitle">视觉设计基础</h4>
+            <p class="skill-desc" data-i18n="skills.ps.desc">掌握图层管理、蒙版、调色与合成等核心功能，独立完成3张作品集（海报、人像修饰、创意合成）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <h2 class="section-title" data-en="PROJECTS" data-i18n="projects.title">项目与学习经历</h2>
+    <div class="project-list">
+    <div class="project-card">
+      <div class="project-image">
+        <div class="photo-placeholder project-placeholder">
+          <span class="placeholder-icon">🎮</span>
+          <span class="placeholder-text" data-i18n="projects.game.placeholder">游戏截图</span>
+        </div>
+        <img src="images/plane.jpg" alt="AI飞机大战小游戏" class="real-photo project-real-photo zoomable">
+      </div>
+      <div class="project-info">
+        <h3 data-i18n="projects.game.title">AI 飞机大战小游戏</h3>
+        <span class="project-tech" data-i18n="projects.game.tech">HTML5 Canvas · AI 辅助开发</span>
+        <p data-i18n="projects.game.desc">在 AI 辅助下从零开发的网页小游戏，运用 HTML5 Canvas 实现飞机移动、发射子弹、敌机生成与碰撞检测，具备完整可玩的游戏循环，已上线可直接游玩。</p>
+        <ul class="project-features">
+          <li data-i18n="projects.game.f1">纯 HTML/CSS/JS 实现，支持桌面与移动端操作</li>
+          <li data-i18n="projects.game.f2">Canvas 绘制角色、子弹与敌机，实时碰撞检测与计分</li>
+          <li data-i18n="projects.game.f3">在与 AI 协作中理解游戏循环、状态管理与迭代优化</li>
+        </ul>
+        <a class="project-play-btn" href="https://augenstern-0122.github.io/pla2/" target="_blank" rel="noopener">🎮 点击游玩 →</a>
+      </div>
+    </div>
+
+    <div class="project-card card-cert">
+      <div class="project-image">
+        <div class="cert-gallery">
+          <figure class="cert-item">
+            <img src="images/CHU.jpg" alt="AI训练师初级认证证书" class="real-photo cert-photo zoomable">
+            <figcaption class="cert-hint">🔍 点击查看</figcaption>
+          </figure>
+          <figure class="cert-item">
+            <img src="images/HIGH.jpg" alt="AI训练师高级认证证书" class="real-photo cert-photo zoomable">
+            <figcaption class="cert-hint">🔍 点击查看</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="project-info">
+        <h3 data-i18n="projects.ai.title">人工智能训练师认证体系</h3>
+        <span class="project-tech" data-i18n="projects.ai.tech">阿里巴巴达摩院 · 双级别认证</span>
+        <p data-i18n="projects.ai.desc">系统完成从AI基础概念、数据标注规范到机器学习原理、模型评估与调优的全链路学习，并结合食品营养专业背景思考AI落地路径。</p>
+        <ul class="project-features">
+          <li data-i18n="projects.ai.f1">初级：数据标注与图像/文本任务，准确率95%以上</li>
+          <li data-i18n="projects.ai.f2">高级：数据质量管理、模型训练与场景化应用设计</li>
+          <li data-i18n="projects.ai.f3">探索AI在个性化膳食、营养数据分析中的应用</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-image">
+        <div class="photo-placeholder project-placeholder">
+          <span class="placeholder-icon">🎨</span>
+          <span class="placeholder-text" data-i18n="projects.ps.placeholder">作品集截图</span>
+        </div>
+        <img src="images/PS.jpg" alt="PS作品集" class="real-photo project-real-photo zoomable">
+      </div>
+      <div class="project-info">
+        <h3 data-i18n="projects.ps.title">PS视觉设计作品集</h3>
+        <span class="project-tech" data-i18n="projects.ps.tech">Adobe Photoshop · 独立创作</span>
+        <p data-i18n="projects.ps.desc">从零基础自学Photoshop，完成3张代表作品的整理与输出，初步建立对构图、配色与视觉节奏的设计感知。</p>
+        <ul class="project-features">
+          <li data-i18n="projects.ps.f1">涵盖海报设计、人像修饰与创意合成</li>
+          <li data-i18n="projects.ps.f2">掌握选区、图层样式、蒙版与滤镜等核心功能</li>
+          <li data-i18n="projects.ps.f3">持续迭代，用于自媒体内容视觉支撑</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section id="traits" class="section">
+    <h2 class="section-title" data-en="TRAITS" data-i18n="traits.title">个人特质与兴趣</h2>
+    <!-- 特质堆叠卡片（Stack 复刻）：点击顶卡 / 自动轮换，卡随鼠标 3D 倾斜 -->
+    <div class="traits-stage">
+      <p class="stack-hint">✦ 点击卡片<br>翻看我的特质 ✦</p>
+      <div class="stack-wrap" id="traitsStack" aria-label="个人特质卡片">
+      <div class="stack-card">
+        <div class="stack-icon">💛</div>
+        <h3 data-i18n="traits.t1.title">真诚助人</h3>
+        <p data-i18n="traits.t1.desc">选食品营养与健康专业，是因为觉得「帮人吃得健康」是件值得认真做的事——以真诚记录成长，也愿意分享价值。</p>
+      </div>
+      <div class="stack-card">
+        <div class="stack-icon">🏸</div>
+        <h3 data-i18n="traits.t2.title">健康践行者</h3>
+        <p data-i18n="traits.t2.desc">羽毛球爱好者，也喜欢研究日常饮食搭配——相信健康是「设计」出来的，想先把自己活成营养专业的样子。</p>
+      </div>
+      <div class="stack-card">
+        <div class="stack-icon">📖</div>
+        <h3 data-i18n="traits.t3.title">文字感知</h3>
+        <p data-i18n="traits.t3.desc">保持阅读（最近在读《鳄鱼手记》），习惯把感悟记录下来，用文字沉淀思考。</p>
+      </div>
+      <div class="stack-card">
+        <div class="stack-icon">🔍</div>
+        <h3 data-i18n="traits.t4.title">细节洞察</h3>
+        <p data-i18n="traits.t4.desc">爱看悬疑推理（《看不见的客人》等），习惯从碎片里找线索——做数据标注时，靠它把准确率做到 95%+。</p>
+      </div>
+      <div class="stack-card">
+        <div class="stack-icon">🎨</div>
+        <h3 data-i18n="traits.t5.title">表达与创作</h3>
+        <p data-i18n="traits.t5.desc">已发布抖音首条内容，独立完成 PS 视觉作品——习惯把想法变成看得见的作品。</p>
+      </div>
+      <div class="stack-card">
+        <div class="stack-icon">🚀</div>
+        <h3 data-i18n="traits.t6.title">跨领域学习</h3>
+        <p data-i18n="traits.t6.desc">高中自学考取阿里达摩院 AI 初级+高级双认证，零基础自学 PS 完成作品集——习惯把新领域啃下来。</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section id="plan" class="section">
+    <h2 class="section-title" data-en="PLAN" data-i18n="plan.title">未来规划</h2>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-icon">📚</div>
+        <h3 data-i18n="plan.short.title">大一 · 打地基</h3>
+        <p data-i18n="plan.short.desc">在山东女子学院把营养学、生化的专业基础打牢，同时把已有的 AI 与设计能力迁移到「营养可视化」——加入学校营养健康类社团，结识同频的人。</p>
+      </div>
+      <div class="plan-card">
+        <div class="plan-icon">🎯</div>
+        <h3 data-i18n="plan.mid.title">大学 · 出作品</h3>
+        <p data-i18n="plan.mid.desc">用 AI + 可视化做出有传播力的营养科普，在抖音持续输出，让作品被更多人看见，也借内容认识更多对健康感兴趣的朋友。</p>
+      </div>
+      <div class="plan-card">
+        <div class="plan-icon">🌟</div>
+        <h3 data-i18n="plan.long.title">未来 · 把营养讲明白</h3>
+        <p data-i18n="plan.long.desc">让 10 万+ 人看过我的营养科普——用真诚和专业帮更多人吃得健康，做一个「把营养讲明白」的跨界创作者。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <h2 class="section-title" data-en="CONTACT" data-i18n="contact.title">联系方式</h2>
+    <div class="contact-content">
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <span data-i18n="contact.phoneLabel">电话</span>
+          <a href="tel:18315617682" data-i18n="contact.phone">18315617682</a>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">✉️</span>
+          <span data-i18n="contact.emailLabel">邮箱</span>
+          <a href="mailto:3468437451@qq.com" data-i18n="contact.email">3468437451@qq.com</a>
+          <button class="copy-btn" id="copyEmailBtn" type="button"
+                  data-copy="3468437451@qq.com" data-i18n="contact.copy">复制</button>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">💬</span>
+          <span data-i18n="contact.wechatLabel">微信</span>
+          <span data-i18n="contact.wechat">qbwfate0122</span>
+          <button class="copy-btn" id="copyWechatBtn" type="button"
+                  data-copy="qbwfate0122" data-i18n="contact.copy">复制</button>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">🐧</span>
+          <span data-i18n="contact.qqLabel">QQ</span>
+          <span data-i18n="contact.qq">3468437451</span>
+          <button class="copy-btn" id="copyQQBtn" type="button"
+                  data-copy="3468437451" data-i18n="contact.copy">复制</button>
+        </div>
+        <button class="hello-btn" id="helloBtn" type="button" data-i18n="contact.hello">👋 和我打个招呼</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p class="footer-motto" data-i18n="footer.motto">"保持好奇，保持真诚，在探索中慢慢成长。"</p>
+    <p data-i18n="footer.text">© 2026 乔博文 | 用创意连接营养与代码</p>
+  </footer>
+  </div><!-- /#page 等比缩放容器 -->
+
+  <!-- 图片灯箱：不随页面缩放，手机全屏显示 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">✕</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="查看大图">
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="neo-cursor.js"></script>
+  <script src="neo-click-spark.js"></script>
+  <script src="neo-stack.js"></script>
+  <script src="mobile-zoom-v2.js"></script>
+  <script src="neo-apple-plant-v2.js"></script>
+</body>
+</html>
